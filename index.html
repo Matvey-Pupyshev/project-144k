@@ -213,6 +213,18 @@
       justify-content: center;
       align-items: flex-start;
       padding-top: 3rem;
+      position: relative;
+      /* фоновое изображение ДНК-спирали с затемнением для читаемости текста */
+      background-image:
+        linear-gradient(180deg, rgba(10, 12, 15, 0.82) 0%, rgba(10, 12, 15, 0.55) 45%, rgba(10, 12, 15, 0.9) 100%),
+        url('img/dna_spiral.png');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      border: 1px solid rgba(0, 255, 255, 0.15);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.8);
+      overflow: hidden;
     }
 
     .hero p {
@@ -337,6 +349,30 @@
       color: #00ffff;
     }
 
+    /* Illustrations in sections */
+    .section-figure {
+      margin: 2.5rem auto 0;
+      max-width: 860px;
+    }
+
+    .section-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 16px;
+      border: 1px solid rgba(0, 255, 255, 0.2);
+      box-shadow: 0 15px 40px -15px rgba(0, 0, 0, 0.8);
+    }
+
+    .section-figure figcaption {
+      margin-top: 0.9rem;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #8a9bb0;
+      font-style: italic;
+      letter-spacing: 0.3px;
+    }
+
     /* Footer */
     footer {
       text-align: center;
@@ -369,6 +405,17 @@
       .hero {
         min-height: 80vh;
         padding-top: 1rem;
+        padding-left: 1.2rem;
+        padding-right: 1.2rem;
+        border-radius: 18px;
+      }
+
+      .section-figure {
+        margin-top: 1.8rem;
+      }
+
+      .section-figure img {
+        border-radius: 12px;
       }
 
       .btn-neon {
@@ -444,6 +491,10 @@
       <h2>Суть несогласия</h2>
       <p style="font-size: 1.25rem; margin-bottom: 1.5rem; color: #d0dae8;">Фундаментальный кризис понятия «ген» расколол молекулярную биологию на два лагеря.</p>
       <p>Сторонники консенсуса (минималисты) опираются на классическое определение: ген — это участок ДНК, кодирующий белок. Их подсчёты дают около 20 000 таких участков. Оппозиция (максималисты) настаивает: ген — это <span class="purple-accent">любая функциональная единица наследственности</span>, включая некодирующие РНК, регуляторные элементы и продукты альтернативного сплайсинга. С учётом «тёмной материи» генома и индивидуальных вариаций число функциональных программ превышает 144 000. Это не просто спор о цифрах — это спор о самой природе генетической информации.</p>
+      <figure class="section-figure">
+        <img src="img/splicing_scheme.png" alt="Схема альтернативного сплайсинга: один ген даёт несколько разных мРНК и белков" loading="lazy">
+        <figcaption>Альтернативный сплайсинг: один участок ДНК — несколько разных белков. В этом максималисты видят главный источник «скрытых» генов.</figcaption>
+      </figure>
     </section>
 
     <!-- АРГУМЕНТЫ ОППОЗИЦИИ -->
@@ -496,6 +547,10 @@
           </tbody>
         </table>
       </div>
+      <figure class="section-figure">
+        <img src="img/dna_rna_protein.png" alt="ДНК, РНК и белок — три уровня реализации генетической информации" loading="lazy">
+        <figcaption>ДНК → РНК → белок: два лагеря по-разному отвечают на вопрос, где именно заканчивается «ген».</figcaption>
+      </figure>
     </section>
 
     <!-- FOOTER -->
@@ -737,4 +792,3 @@
   </script>
 </body>
 </html>
-```
