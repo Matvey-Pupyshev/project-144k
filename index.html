@@ -1,0 +1,740 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>PROJECT 144K — альтернативная генетическая гипотеза</title>
+  <style>
+    /* ===== RESET & GLOBAL ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      background-color: #0a0c0f;
+      background-image: radial-gradient(circle at 20% 30%, rgba(0, 255, 255, 0.03) 0%, transparent 40%),
+                        radial-gradient(circle at 80% 70%, rgba(160, 0, 255, 0.05) 0%, transparent 50%);
+      color: #e0e5ec;
+      font-family: 'Inter', 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    /* canvas fixed background */
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.9;
+    }
+
+    .content-wrapper {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      backdrop-filter: blur(0.5px);
+    }
+
+    /* ===== TYPOGRAPHY ===== */
+    h1, h2, h3 {
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 8vw, 4.8rem);
+      background: linear-gradient(135deg, #ffffff 0%, #00ffff 45%, #b300ff 90%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+      margin-bottom: 1.2rem;
+    }
+
+    h2 {
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      margin-bottom: 1.5rem;
+      background: linear-gradient(to right, #ffffff, #a0f0ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      border-left: 4px solid #00ffff;
+      padding-left: 1rem;
+    }
+
+    h3 {
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      margin-bottom: 0.75rem;
+      color: #00ffff;
+    }
+
+    p {
+      color: #b0b8c5;
+      font-size: clamp(1rem, 2.5vw, 1.15rem);
+      max-width: 75ch;
+    }
+
+    .accent-text {
+      color: #00ffff;
+      font-weight: 500;
+      text-shadow: 0 0 8px rgba(0, 255, 255, 0.5);
+    }
+
+    .purple-accent {
+      color: #c77dff;
+      text-shadow: 0 0 8px rgba(160, 0, 255, 0.5);
+    }
+
+    /* ===== NAVIGATION ===== */
+    .sticky-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.9rem 2rem;
+      background: rgba(10, 12, 15, 0.75);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #fff;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #00ffff, #b300ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .nav-links a {
+      color: #b0b8c5;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      transition: color 0.3s ease, text-shadow 0.3s ease;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #00ffff, #b300ff);
+      transition: width 0.3s ease;
+      border-radius: 2px;
+    }
+
+    .nav-links a:hover {
+      color: #ffffff;
+      text-shadow: 0 0 12px #00ffff;
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn-neon {
+      display: inline-block;
+      padding: 0.9rem 2.5rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: #0a0c0f;
+      background: linear-gradient(135deg, #00ffff, #00b3b3);
+      border: none;
+      border-radius: 50px;
+      box-shadow: 0 0 20px rgba(0, 255, 255, 0.5), 0 0 40px rgba(0, 255, 255, 0.2);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-neon:hover {
+      transform: scale(1.04) translateY(-2px);
+      box-shadow: 0 0 30px #00ffff, 0 0 60px rgba(0, 255, 255, 0.4);
+      background: linear-gradient(135deg, #33ffff, #00cccc);
+    }
+
+    .btn-neon:active {
+      transform: scale(0.98);
+    }
+
+    /* ===== SECTIONS ===== */
+    section {
+      padding: 5rem 2rem;
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Hero */
+    .hero {
+      min-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: 3rem;
+    }
+
+    .hero p {
+      font-size: clamp(1.1rem, 3vw, 1.4rem);
+      margin-bottom: 2.5rem;
+      max-width: 700px;
+      color: #c0c8d5;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Cards grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-top: 2.5rem;
+    }
+
+    .card {
+      background: rgba(18, 24, 32, 0.7);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(0, 255, 255, 0.15);
+      border-radius: 24px;
+      padding: 2rem 1.8rem;
+      transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #00ffff, #b300ff, transparent);
+      opacity: 0.6;
+      transition: opacity 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-8px) scale(1.01);
+      border-color: rgba(0, 255, 255, 0.5);
+      box-shadow: 0 20px 40px -10px rgba(0, 255, 255, 0.2), 0 0 30px rgba(160, 0, 255, 0.15);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card h3 {
+      margin-top: 0.5rem;
+      color: #a0f0ff;
+    }
+
+    .card p {
+      font-size: 1rem;
+      color: #b8c2d0;
+    }
+
+    /* Table */
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 2.5rem 0;
+      border-radius: 20px;
+      border: 1px solid rgba(0, 255, 255, 0.2);
+      background: rgba(12, 16, 22, 0.6);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
+    }
+
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+      text-align: left;
+    }
+
+    .comparison-table th,
+    .comparison-table td {
+      padding: 1.4rem 1.8rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      vertical-align: top;
+      font-size: clamp(0.95rem, 2vw, 1.1rem);
+    }
+
+    .comparison-table th {
+      font-weight: 700;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 0.9rem;
+      background: rgba(0, 255, 255, 0.05);
+    }
+
+    .comparison-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .comparison-table td:first-child {
+      font-weight: 600;
+      color: #d0d8e5;
+    }
+
+    .consensus-col {
+      color: #8a9bb0;
+      background: rgba(255, 255, 255, 0.01);
+    }
+
+    .opposition-col {
+      color: #e0e5ec;
+      background: rgba(0, 255, 255, 0.03);
+      border-left: 2px solid rgba(0, 255, 255, 0.3);
+      border-right: 2px solid rgba(0, 255, 255, 0.3);
+    }
+
+    .opposition-col strong {
+      color: #00ffff;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 2.5rem 2rem;
+      border-top: 1px solid rgba(0, 255, 255, 0.1);
+      color: #6b7a8f;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      margin-top: 3rem;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .sticky-nav {
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 0.8rem 1.2rem;
+      }
+
+      .nav-links {
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      section {
+        padding: 3rem 1.2rem;
+      }
+
+      .hero {
+        min-height: 80vh;
+        padding-top: 1rem;
+      }
+
+      .btn-neon {
+        padding: 0.8rem 1.8rem;
+        font-size: 1rem;
+      }
+
+      .comparison-table th,
+      .comparison-table td {
+        padding: 1rem 1.2rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .logo {
+        font-size: 1.2rem;
+      }
+
+      .nav-links a {
+        font-size: 0.85rem;
+      }
+
+      .card {
+        padding: 1.5rem 1.2rem;
+      }
+
+      .comparison-table {
+        min-width: 500px;
+      }
+    }
+
+    /* code rain canvas is in background, but we also add subtle overlay */
+    .code-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.15;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 255, 0.02) 3px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Canvas for DNA & code -->
+  <canvas id="bg-canvas"></canvas>
+  <div class="code-overlay"></div>
+
+  <div class="content-wrapper">
+    <!-- STICKY NAVIGATION -->
+    <nav class="sticky-nav">
+      <div class="logo">PROJECT 144K</div>
+      <div class="nav-links">
+        <a href="#hero">Главная</a>
+        <a href="#disagreement">Суть несогласия</a>
+        <a href="#arguments">Аргументы</a>
+        <a href="#comparison">Сравнение</a>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <section id="hero" class="hero">
+      <h1>144 000 генов:<br>Кто мы на самом деле?</h1>
+      <p>Официальная наука утверждает: в человеческом геноме всего ~20 000 белок-кодирующих генов. Но группа учёных-оппозиционеров обнаружила доказательства существования <span class="accent-text">более 144 000 многоэкзонных генов и функциональных программ</span>, скрытых в «тёмной материи» некодирующих РНК, альтернативном сплайсинге и индивидуальных мутациях. Спор, который может перевернуть наше понимание жизни.</p>
+      <a href="#disagreement" class="btn-neon">Исследовать гипотезу</a>
+    </section>
+
+    <!-- СУТЬ НЕСОГЛАСИЯ -->
+    <section id="disagreement">
+      <h2>Суть несогласия</h2>
+      <p style="font-size: 1.25rem; margin-bottom: 1.5rem; color: #d0dae8;">Фундаментальный кризис понятия «ген» расколол молекулярную биологию на два лагеря.</p>
+      <p>Сторонники консенсуса (минималисты) опираются на классическое определение: ген — это участок ДНК, кодирующий белок. Их подсчёты дают около 20 000 таких участков. Оппозиция (максималисты) настаивает: ген — это <span class="purple-accent">любая функциональная единица наследственности</span>, включая некодирующие РНК, регуляторные элементы и продукты альтернативного сплайсинга. С учётом «тёмной материи» генома и индивидуальных вариаций число функциональных программ превышает 144 000. Это не просто спор о цифрах — это спор о самой природе генетической информации.</p>
+    </section>
+
+    <!-- АРГУМЕНТЫ ОППОЗИЦИИ -->
+    <section id="arguments">
+      <h2>Аргументы оппозиции</h2>
+      <div class="cards-grid">
+        <div class="card">
+          <h3>1. РНК-гены</h3>
+          <p>Тысячи некодирующих РНК (микроРНК, длинные некодирующие РНК, рибозимы) выполняют регуляторные и каталитические функции. Каждая из них — отдельный ген в функциональном смысле. Только у человека описано более <span class="accent-text">50 000</span> таких элементов, и их количество продолжает расти.</p>
+        </div>
+        <div class="card">
+          <h3>2. Альтернативный сплайсинг</h3>
+          <p>Один и тот же участок ДНК может давать десятки различных мРНК и белковых изоформ. Один «классический» ген превращается в <span class="accent-text">10–100+ функциональных программ</span> в зависимости от ткани и условий. Это умножает реальное разнообразие генов на порядки.</p>
+        </div>
+        <div class="card">
+          <h3>3. Индивидуальные генетические варианты</h3>
+          <p>Каждый человек несёт миллионы уникальных SNPs и структурных вариаций. Многие из них создают новые сайты сплайсинга, регуляторные мотивы и функциональные РНК. С учётом этого <span class="accent-text">каждый геном содержит более 144 000</span> уникальных функциональных элементов, определяющих нашу индивидуальность.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- СРАВНЕНИЕ ЛАГЕРЕЙ -->
+    <section id="comparison">
+      <h2>Сравнение лагерей</h2>
+      <div class="table-wrapper">
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Параметр</th>
+              <th style="color: #8a9bb0;">Минималисты (Консенсус)</th>
+              <th style="color: #00ffff;">Максималисты (Оппозиция)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Сколько генов?</td>
+              <td class="consensus-col">~20 000 белок-кодирующих</td>
+              <td class="opposition-col"><strong>Более 144 000</strong> многоэкзонных и функциональных РНК</td>
+            </tr>
+            <tr>
+              <td>Логика</td>
+              <td class="consensus-col">Ген = открытая рамка считывания, кодирующая белок</td>
+              <td class="opposition-col">Ген = любая функциональная единица наследственности (включая некодирующие РНК, регуляторные элементы, сплайс-изоформы)</td>
+            </tr>
+            <tr>
+              <td>Аргумент</td>
+              <td class="consensus-col">Эволюционная консервативность и простота модели</td>
+              <td class="opposition-col"><strong>Данные секвенирования</strong> транскриптомов, «тёмная материя» генома и огромное разнообразие индивидуальных вариантов</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      PROJECT 144K — независимая исследовательская лаборатория. © 2026. Все гипотезы требуют экспериментальной проверки.
+    </footer>
+  </div>
+
+  <!-- ===== CANVAS ANIMATION (DNA + CODE) ===== -->
+  <script>
+    (function() {
+      const canvas = document.getElementById('bg-canvas');
+      const ctx = canvas.getContext('2d');
+      let width, height;
+
+      // DNA parameters
+      let time = 0;
+      const basePairs = 32; // number of base pairs along the helix
+      const radius = 95;
+      const verticalStretch = 1.6;
+      const tilt = 0.65; // diagonal effect (radians)
+      const speed = 0.008;
+
+      // Code rain parameters
+      const codeChars = '01ACCGTTAUCGGN0123456789ATCG';
+      const columns = Math.floor(window.innerWidth / 20);
+      const codeDrops = [];
+      const codeFontSize = 14;
+      const codeSpeed = 0.5;
+
+      function initCodeDrops() {
+        codeDrops.length = 0;
+        const colCount = Math.floor(width / 24);
+        for (let i = 0; i < colCount; i++) {
+          codeDrops.push({
+            x: i * 24 + 8,
+            y: Math.random() * height,
+            speed: 0.5 + Math.random() * 1.5,
+            length: 5 + Math.floor(Math.random() * 15)
+          });
+        }
+      }
+
+      function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+        initCodeDrops();
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Draw code rain (background)
+      function drawCodeRain() {
+        ctx.font = `500 ${codeFontSize}px 'Courier New', monospace`;
+        ctx.fillStyle = 'rgba(0, 255, 255, 0.08)';
+        ctx.shadowColor = '#00ffff';
+        ctx.shadowBlur = 4;
+        
+        for (let i = 0; i < codeDrops.length; i++) {
+          const drop = codeDrops[i];
+          // random character
+          const char = codeChars[Math.floor(Math.random() * codeChars.length)];
+          
+          // fade trail: we use fillRect to fade entire canvas? no, we redraw every frame.
+          // Instead we draw with alpha depending on y? Not needed: we simply draw with low opacity.
+          ctx.fillStyle = `rgba(0, 255, 255, ${0.06 + Math.random() * 0.04})`;
+          
+          // draw a few chars vertically for trail
+          for (let j = 0; j < drop.length; j++) {
+            const yPos = drop.y - j * codeFontSize * 1.1;
+            if (yPos > 0 && yPos < height) {
+              const alpha = 0.15 * (1 - j / drop.length);
+              ctx.fillStyle = `rgba(120, 220, 255, ${alpha})`;
+              ctx.fillText(char, drop.x, yPos);
+            }
+          }
+
+          drop.y += drop.speed;
+          if (drop.y > height + 50) {
+            drop.y = -20;
+            drop.speed = 0.5 + Math.random() * 2.0;
+          }
+        }
+        ctx.shadowBlur = 0;
+      }
+
+      // Draw DNA helix (diagonal)
+      function drawDNA() {
+        const centerX = width * 0.5;
+        const centerY = height * 0.5;
+        const s = Math.sin(tilt);
+        const c = Math.cos(tilt);
+
+        const points1 = [];
+        const points2 = [];
+
+        // generate helix points with rotation around diagonal axis
+        for (let i = 0; i <= basePairs; i++) {
+          const t = i / basePairs; // 0..1
+          const angle = t * Math.PI * 6 + time; // multiple turns
+          
+          // local coordinates for a vertical helix (y is along the helix axis)
+          const localY = (t - 0.5) * 2 * radius * verticalStretch;
+          const localX1 = Math.cos(angle) * radius;
+          const localZ1 = Math.sin(angle) * radius;
+          const localX2 = Math.cos(angle + Math.PI) * radius;
+          const localZ2 = Math.sin(angle + Math.PI) * radius;
+
+          // rotate around Z axis to create diagonal effect? Actually we want diagonal on screen.
+          // Apply rotation around Z axis by tilt to the (x,y) plane.
+          // But we already have y as helix axis. To make it diagonal, rotate the 2D projection.
+          // Let's first project 3D -> 2D: use x and y with some perspective from z.
+          // Use a rotation around the Z axis by tilt? that would tilt the vertical axis.
+          // Simpler: apply a 2D rotation to the projected coordinates.
+          
+          // Simple projection with perspective: scale by (1 + z * 0.002)
+          const perspective = 1 + localZ1 * 0.0015;
+          const persp2 = 1 + localZ2 * 0.0015;
+          
+          let x1 = localX1 * perspective;
+          let y1 = localY * perspective;
+          let x2 = localX2 * persp2;
+          let y2 = localY * persp2;
+
+          // apply 2D rotation by tilt (diagonal orientation)
+          const rotX1 = x1 * c - y1 * s;
+          const rotY1 = x1 * s + y1 * c;
+          const rotX2 = x2 * c - y2 * s;
+          const rotY2 = x2 * s + y2 * c;
+
+          points1.push({ x: centerX + rotX1, y: centerY + rotY1, z: localZ1 });
+          points2.push({ x: centerX + rotX2, y: centerY + rotY2, z: localZ2 });
+        }
+
+        // Draw connecting lines (base pairs) between the two strands
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < points1.length; i++) {
+          const p1 = points1[i];
+          const p2 = points2[i];
+          const alpha = 0.25 + 0.25 * Math.sin(i * 0.5 + time * 3);
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = `rgba(160, 0, 255, ${alpha * 0.6})`;
+          ctx.shadowColor = '#b300ff';
+          ctx.shadowBlur = 8;
+          ctx.stroke();
+        }
+
+        // Draw strands
+        ctx.lineWidth = 3.5;
+        for (let strand = 0; strand < 2; strand++) {
+          const pts = strand === 0 ? points1 : points2;
+          for (let i = 0; i < pts.length - 1; i++) {
+            const p = pts[i];
+            const next = pts[i + 1];
+            const gradient = ctx.createLinearGradient(p.x, p.y, next.x, next.y);
+            if (strand === 0) {
+              gradient.addColorStop(0, '#00ffff');
+              gradient.addColorStop(1, '#0088ff');
+            } else {
+              gradient.addColorStop(0, '#b300ff');
+              gradient.addColorStop(1, '#ff00cc');
+            }
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(next.x, next.y);
+            ctx.strokeStyle = gradient;
+            ctx.shadowColor = strand === 0 ? '#00ffff' : '#b300ff';
+            ctx.shadowBlur = 15;
+            ctx.stroke();
+          }
+        }
+
+        // Draw nodes (base pairs dots)
+        for (let i = 0; i < points1.length; i++) {
+          const p1 = points1[i];
+          const p2 = points2[i];
+          const size = 2.5 + Math.sin(i * 0.7 + time * 4) * 1.2;
+          
+          ctx.beginPath();
+          ctx.arc(p1.x, p1.y, size, 0, Math.PI * 2);
+          ctx.fillStyle = '#00ffff';
+          ctx.shadowColor = '#00ffff';
+          ctx.shadowBlur = 12;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(p2.x, p2.y, size, 0, Math.PI * 2);
+          ctx.fillStyle = '#b300ff';
+          ctx.shadowColor = '#b300ff';
+          ctx.shadowBlur = 12;
+          ctx.fill();
+        }
+
+        ctx.shadowBlur = 0;
+      }
+
+      // Animation loop
+      function animate() {
+        // clear with semi-transparent black to create motion blur effect? 
+        // But we want code rain to fade. We'll clear with solid but low alpha for trail.
+        ctx.fillStyle = 'rgba(10, 12, 15, 0.25)';
+        ctx.fillRect(0, 0, width, height);
+
+        // Draw background code (behind DNA, but since we clear with alpha, we need to redraw)
+        // Actually we draw code first, then DNA. But the clear with alpha will leave trails of both.
+        // That's fine — we'll draw everything again on top of the faded previous frame.
+        // To avoid infinite trails, we use globalAlpha or just accept the glow.
+        // Better approach: clear with full opaque, then draw code rain and DNA with their own opacity.
+        // But we want trails? For code rain, trails are fine but we don't want DNA ghosting.
+        // So: clear completely, then draw code rain (with its own trail logic) and DNA.
+        
+        ctx.clearRect(0, 0, width, height);
+        
+        // draw code rain (fast, low opacity)
+        drawCodeRain();
+        
+        // draw DNA
+        drawDNA();
+
+        time += speed;
+        requestAnimationFrame(animate);
+      }
+
+      // start
+      animate();
+
+      // adjust code drops on resize already done
+      // re-init code drops when window resizes to fill width
+      window.addEventListener('resize', function() {
+        // already handled by resizeCanvas, which calls initCodeDrops
+      });
+
+    })();
+  </script>
+</body>
+</html>
+```
